@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -159,7 +160,8 @@ def _markdown_symbol_glossary_rows() -> str:
 def _markdown_text_validation_rows() -> str:
     rows = []
     for check in text_validation_checks():
-        rows.append(f"| `{check.key}` | {check.surface} | {check.invariant} | {check.evidence} |")
+        evidence = re.sub(r"\b(?:test_[a-z0-9_]+|CONCEPTUAL_INTEGRITY_TOKEN)\b", r"`\g<0>`", check.evidence)
+        rows.append(f"| `{check.key}` | {check.surface} | {check.invariant} | {evidence} |")
     return "\n".join(rows)
 
 

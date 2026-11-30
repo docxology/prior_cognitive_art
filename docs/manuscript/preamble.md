@@ -15,7 +15,7 @@ This file contains LaTeX packages and commands that are automatically injected i
 \usepackage{geometry}
 % Compact preprint geometry: keep a small print-safe frame while using the
 % page width for figures and dense conceptual tables.
-\geometry{left=0.15in,right=0.15in,top=0.24in,bottom=0.24in}
+\geometry{left=0.15in,right=0.15in,top=0.24in,bottom=0.24in,includefoot}
 \usepackage{float}
 \usepackage{graphicx}
 
