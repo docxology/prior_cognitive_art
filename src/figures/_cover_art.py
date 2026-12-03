@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ._shared import PALETTE, Circle, FancyArrowPatch, Polygon, Rectangle, plt
+from ._shared import PALETTE, Circle, FancyArrowPatch, Rectangle, _save_svg, plt
 
 
 COVER_ART_FILENAME = "prior_cognitive_art_cover_square.png"
@@ -81,22 +81,6 @@ def _panel(
     ax.add_patch(Rectangle(xy, wh[0], wh[1], facecolor=face, edgecolor=edge, lw=lw, alpha=alpha))
 
 
-def _label_box(
-    ax,
-    xy: tuple[float, float],
-    text: str,
-    edge: str,
-    face: str,
-    *,
-    width: float = 0.145,
-    height: float = 0.052,
-    size: float = 10.5,
-) -> None:
-    x, y = xy
-    _panel(ax, (x - width / 2, y - height / 2), (width, height), edge, face, alpha=0.92, lw=1.45)
-    ax.text(x, y, text, ha="center", va="center", color=edge, fontsize=size, weight="bold", linespacing=0.95)
-
-
 def _cover_panel(
     ax,
     center: tuple[float, float],
@@ -133,98 +117,6 @@ def _draw_orbital_field(ax) -> None:
         (0.145, PALETTE["red"], 0.32),
     ]:
         ax.add_patch(Circle((0.5, 0.49), radius, fill=False, edgecolor=color, lw=1.25, alpha=alpha))
-
-
-def _draw_quadrant_spine(ax) -> None:
-    ax.plot([0.5, 0.5], [0.26, 0.68], color=PALETTE["line"], lw=1.4, alpha=0.50)
-    ax.plot([0.22, 0.78], [0.49, 0.49], color=PALETTE["line"], lw=1.4, alpha=0.58)
-    quadrant_specs = [
-        ((0.180, 0.704), "mechanism", "policy decomposition", PALETTE["blue"], PALETTE["blue_fill"]),
-        ((0.684, 0.704), "function", "selection filter", PALETTE["green"], PALETTE["green_fill"]),
-        ((0.180, 0.210), "ontogeny", "hyperprior stop", PALETTE["gold"], PALETTE["gold_fill"]),
-        ((0.684, 0.210), "phylogeny", "inherited priors", PALETTE["red"], PALETTE["red_fill"]),
-    ]
-    for (x, y), title, subtitle, edge, face in quadrant_specs:
-        _panel(ax, (x - 0.012, y - 0.020), (0.188, 0.066), edge, face, alpha=0.58, lw=1.0)
-        ax.text(x, y + 0.018, title, color=edge, fontsize=12.5, weight="bold", ha="left", va="center")
-        ax.text(x, y - 0.014, subtitle, color=PALETTE["muted"], fontsize=7.6, ha="left", va="center")
-
-
-def _draw_source_claim_band(ax) -> None:
-    y = 0.800
-    labels = [
-        ("source\nfamilies", PALETTE["blue"], PALETTE["blue_fill"]),
-        ("claim\nledger", PALETTE["purple"], PALETTE["purple_fill"]),
-        ("formal\ninventory", PALETTE["gold"], PALETTE["gold_fill"]),
-        ("manuscript\nclaims", PALETTE["green"], PALETTE["green_fill"]),
-    ]
-    xs = [0.232, 0.402, 0.572, 0.742]
-    for i, ((label, edge, face), x) in enumerate(zip(labels, xs)):
-        _label_box(ax, (x, y), label, edge, face, width=0.116, height=0.052, size=7.8)
-        if i < len(xs) - 1:
-            _arrow(ax, (x + 0.062, y), (xs[i + 1] - 0.062, y), edge, lw=1.15, scale=11, alpha=0.62)
-
-
-def _draw_hyperprior_chain(ax) -> None:
-    xs = [0.222, 0.326, 0.430]
-    ys = [0.570, 0.600, 0.630]
-    labels = ["prior", "hyperprior", "stop"]
-    for i, (x, y, label) in enumerate(zip(xs, ys, labels)):
-        _label_box(ax, (x, y), label, PALETTE["blue"], PALETTE["blue_fill"], width=0.126, height=0.044, size=9.5)
-        if i < 2:
-            _arrow(ax, (x + 0.075, y + 0.003), (xs[i + 1] - 0.075, ys[i + 1] - 0.002), PALETTE["blue"], lw=1.4, scale=13)
-    ax.text(0.290, 0.526, "regress terminates as a\nhigher-order constraint", color=PALETTE["muted"], fontsize=7.4, ha="center")
-
-
-def _draw_selection_filter(ax) -> None:
-    funnel = Polygon(
-        [(0.655, 0.655), (0.817, 0.602), (0.817, 0.535), (0.655, 0.477)],
-        closed=True,
-        facecolor=PALETTE["green_fill"],
-        edgecolor=PALETTE["green"],
-        lw=2.1,
-        alpha=0.92,
-    )
-    ax.add_patch(funnel)
-    ax.text(0.742, 0.575, "selection\nfilter", ha="center", va="center", color=PALETTE["green"], fontsize=12, weight="bold")
-    for offset, alpha in [(0.00, 0.32), (0.027, 0.20), (0.054, 0.12)]:
-        ax.plot([0.660 + offset, 0.790 + offset], [0.637 - offset, 0.592 - offset], color=PALETTE["green"], lw=1.0, alpha=alpha)
-        ax.plot([0.660 + offset, 0.790 + offset], [0.497 + offset, 0.548 + offset], color=PALETTE["green"], lw=1.0, alpha=alpha)
-
-
-def _draw_blanket_scope(ax) -> None:
-    ax.add_patch(Circle((0.276, 0.344), 0.078, fill=False, edgecolor=PALETTE["purple"], lw=2.2, linestyle="--", alpha=0.95))
-    ax.add_patch(Circle((0.315, 0.310), 0.048, fill=False, edgecolor=PALETTE["muted"], lw=1.2, alpha=0.48))
-    ax.text(0.276, 0.350, "blanket", ha="center", va="center", color=PALETTE["purple"], fontsize=10.4, weight="bold")
-    ax.text(0.276, 0.326, "as model", ha="center", va="center", color=PALETTE["purple"], fontsize=8.8, weight="bold")
-    ax.text(0.342, 0.287, "realized\ncoupling", ha="center", va="center", color=PALETTE["muted"], fontsize=7.2)
-    _arrow(ax, (0.338, 0.356), (0.405, 0.404), PALETTE["purple"], rad=-0.15, lw=1.2, scale=12, alpha=0.72)
-
-
-def _draw_niche_feedback(ax) -> None:
-    points = [(0.678, 0.356), (0.775, 0.325), (0.748, 0.435)]
-    labels = [("O", PALETTE["red"]), ("N", PALETTE["gold"]), ("C", PALETTE["green"])]
-    for (x, y), (label, color) in zip(points, labels):
-        ax.add_patch(Circle((x, y), 0.030, facecolor="white", edgecolor=color, lw=1.7, alpha=0.96))
-        ax.text(x, y, label, ha="center", va="center", color=color, fontsize=10.5, weight="bold")
-    _arrow(ax, points[0], points[1], PALETTE["red"], rad=0.18, lw=1.3, scale=12)
-    _arrow(ax, points[1], points[2], PALETTE["gold"], rad=0.18, lw=1.3, scale=12)
-    _arrow(ax, points[2], points[0], PALETTE["green"], rad=0.18, lw=1.3, scale=12)
-    ax.text(0.735, 0.273, "organism / niche / culture\nfeedback loop", ha="center", color=PALETTE["muted"], fontsize=7.4)
-
-
-def _draw_art_prior_craft(ax) -> None:
-    _panel(ax, (0.372, 0.120), (0.256, 0.064), PALETTE["purple"], PALETTE["purple_fill"], alpha=0.72, lw=1.25)
-    ax.text(0.500, 0.151, "aesthetic prior-craft", ha="center", va="center", fontsize=10.8, color=PALETTE["purple"], weight="bold")
-    ax.text(
-        0.500,
-        0.128,
-        "staged expectation / material engagement / scope ceiling",
-        ha="center",
-        va="center",
-        fontsize=7.3,
-        color=PALETTE["muted"],
-    )
 
 
 def _draw_center(ax) -> None:
@@ -283,6 +175,6 @@ def draw_square_cover_art(output_dir: Path) -> Path:
     ax.text(0.5, 0.087, "Daniel Ari Friedman", ha="center", va="center", fontsize=11.6, color=PALETTE["ink"])
 
     fig.savefig(png_path, dpi=256, facecolor=fig.get_facecolor(), edgecolor="none")
-    fig.savefig(svg_path, facecolor=fig.get_facecolor(), edgecolor="none")
+    _save_svg(fig, svg_path, facecolor=fig.get_facecolor(), edgecolor="none")
     plt.close(fig)
     return png_path

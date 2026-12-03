@@ -57,14 +57,17 @@ _Status legend: ✅ published (durable identifier recorded in `config.yaml`) · 
 
 ## Testing
 
-```bash
-uv run --extra dev pytest tests/ --cov=src
-```
+Follow the [locked publication build and test sequence](docs/rendering_pipeline.md).
+The project uses Python 3.15 and the pinned Template renderer uses Python 3.14.
+Build the readers first so the tests can check the generated artifacts and their
+freshness records.
 
 The project test suite covers the conceptual inventory, generated artifacts,
 hydration, rendering contracts, source-owned visual metadata, freshness gates,
 and publication-package negative controls.
 
-## License
+## License records
 
-Licensed under [CC BY-NC 4.0](LICENSE).
+The current checkout includes the [CC BY-NC 4.0 license](LICENSE). The
+[archived v0.1.0 edition](https://doi.org/10.5281/zenodo.21316511) lists the MIT
+License in its publication record.

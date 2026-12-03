@@ -1,8 +1,8 @@
 # AGENTS.md - Prior Cognitive Art
 
-This project lives in the private sidecar under
-`ongoing/Uncategorized/` and is mirrored into the public template checkout
-as `projects/ongoing/Uncategorized/prior_cognitive_art`.
+This repository maintains the manuscript, conceptual model, and publication
+inputs. The [public build guide](docs/rendering_pipeline.md) registers a fresh
+checkout under the pinned Template checkout's `projects/working/` directory.
 
 ## Layout map
 
@@ -12,8 +12,6 @@ as `projects/ongoing/Uncategorized/prior_cognitive_art`.
 - `scripts/` — thin orchestrators (see Project Contract below)
 - `tests/` — pytest suite
 - `docs/` — project documentation incl. `audit/` reports
-- `.omo/` — agent-loop campaign state (evidence + timestamped ulw-loop runs); QA/evidence artifacts only
-- `.codex_qa/` — rendered PDF-page QA images, contact sheets, and caption pages at the repo root; QA artifacts only, not manuscript sources
 
 ## Project Contract
 

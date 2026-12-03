@@ -142,11 +142,17 @@ def _stamp_provenance(fig: plt.Figure) -> None:
     )
 
 
+def _save_svg(fig: plt.Figure, path: Path, **options) -> None:
+    """Export stable SVG identifiers and omit the wall-clock date."""
+    with plt.rc_context({"svg.hashsalt": "prior-cognitive-art"}):
+        fig.savefig(path, metadata={"Date": None}, **options)
+
+
 def _save(fig: plt.Figure, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     _stamp_provenance(fig)
     fig.savefig(path, dpi=180, bbox_inches="tight")
-    fig.savefig(path.with_suffix(".svg"), bbox_inches="tight")
+    _save_svg(fig, path.with_suffix(".svg"), bbox_inches="tight")
     plt.close(fig)
     return path
 

@@ -35,6 +35,7 @@ addopts = "-v --tb=short --strict-markers"
 # ensuring test code itself does not artificially inflate metric scores.
 source = ["src"]
 branch = true
+patch = ["subprocess"]
 omit = [
     "tests/*",
     "*/__init__.py",

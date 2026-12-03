@@ -12,7 +12,7 @@ Use a disposable registered worktree when comparing release evidence.
 
 ```sh
 uv run --no-sync python scripts/build_publication_package.py
-uv run --no-sync pytest tests/
+uv run --no-sync pytest tests/ --cov=src
 ```
 
 The [readiness report](publication_readiness_report.md) and
