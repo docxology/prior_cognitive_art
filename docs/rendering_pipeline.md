@@ -8,6 +8,10 @@ Unicode code listings. The [Template integration guide](https://github.com/docxo
 describes the working project slot. The commands assume a
 `prior_cognitive_art` checkout next to the new Template checkout.
 
+The project environment uses Python 3.15 for the conceptual figures, hydrated
+manuscript, and tests. Set up the pinned Template renderer with Python 3.14 in
+its own checkout.
+
 ```sh
 git clone https://github.com/docxology/template.git template
 cd template
@@ -17,11 +21,10 @@ mkdir -p projects/working
 git -C ../prior_cognitive_art worktree add --detach \
   "$PWD/projects/working/prior_cognitive_art" HEAD
 cd projects/working/prior_cognitive_art
-export UV_PYTHON=3.14
-uv sync --locked --extra dev
+uv sync --locked --extra dev --python 3.15
 export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
 uv run --no-sync python scripts/build_publication_package.py
-uv run --no-sync pytest tests/
+uv run --no-sync pytest tests/ --cov=src
 ```
 
 The build generates conceptual figures and reports, generates the API
@@ -37,4 +40,6 @@ the HTML paper at `output/web/index.html`, and the slide decks under
 `output/slides/`. The dashboard is `output/web/dashboard.html`.
 Validation and freshness receipts are under `output/reports/`. The
 [output inventory](output_inventory.md) explains which files are
-generated and which sources own them.
+generated and which sources own them. The coverage run includes the
+Python subprocesses used by the publication tests. SVGs use stable generated
+identifiers so the analysis smoke test preserves their manifest hashes.

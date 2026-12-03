@@ -54,6 +54,12 @@ def test_analysis_and_hydration_scripts_smoke() -> None:
         PROJECT_ROOT / "output" / "reports" / "conceptual_analysis.json",
         PROJECT_ROOT / "output" / "data" / "conceptual_map.json",
     )
+    vector_paths = [
+        *(PROJECT_ROOT / "output" / "figures").glob("*.svg"),
+        *(PROJECT_ROOT / "output" / "cover").glob("*.svg"),
+    ]
+    assert len(vector_paths) == len(figure_specs()) + 1
+    vector_snapshot = {path: path.read_bytes() for path in vector_paths}
     manuscript_snapshot = {
         path: path.read_bytes() for path in manuscript_dir.iterdir() if path.is_file()
     }
@@ -62,6 +68,7 @@ def test_analysis_and_hydration_scripts_smoke() -> None:
     try:
         analysis = _run_script("optimization_analysis.py")
         assert "conceptual_analysis.json" in analysis.stdout
+        assert {path: path.read_bytes() for path in vector_paths} == vector_snapshot
         hydration = _run_script("z_generate_manuscript_variables.py")
         assert "manuscript_variables.json" in hydration.stdout
 
