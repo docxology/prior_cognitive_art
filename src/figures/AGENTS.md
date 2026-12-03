@@ -10,11 +10,11 @@ Agent-facing notes for the deterministic figure builders.
   Import only through `conceptual.py`.
 - `_shared.py` owns the semantic palette, drawing helpers, and save
   routine — change style there once, not per-figure.
-- Figures are deterministic: fixed seeds/geometry, no randomness or
-  external data. Outputs land in `output/figures/`.
+- The conceptual figures use fixed geometry and land in `output/figures/`.
+  The cover renderer writes its PNG and SVG under `output/cover/`.
 - Adding a figure: extend the relevant `_*.py` builder and register it in
   `conceptual.py` so the figure manifest in `src/conceptual_model.py`
-  stays consistent (18-figure contract as of publication readiness).
+  stays consistent with the generated figure inventory.
 - Run via the orchestrator, `src/analysis/workflow.py`, or
   `scripts/optimization_analysis.py`.
 
