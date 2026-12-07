@@ -1,5 +1,7 @@
 # Prior Cognitive Art
 
+**Publication:** Prior Cognitive Art — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.21316510](https://doi.org/10.5281/zenodo.21316510) · [Cite this work](CITATION.cff)
+
 A conceptual manuscript about explaining priors across mechanism, function,
 history, and fixed-point organization. The publication uses deterministic
 diagrams and one authored illustrative trace.
