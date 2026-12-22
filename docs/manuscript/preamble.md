@@ -2,7 +2,17 @@
 
 This file contains LaTeX packages and commands that are automatically injected into the document compilation process.
 
-> **Infrastructure Note**: This file is parsed by `infrastructure/rendering/latex_utils.py` and combined with the configuration output by `infrastructure/rendering/pdf_renderer.py` before final Pandoc execution to generate the physical PDF holding this text.
+In the [pinned publication build](../rendering_pipeline.md), Pandoc emits
+the combined TeX before Template adds this project's fenced LaTeX. The
+pinned Template's `infrastructure/rendering/_pdf_latex_helpers.py` extracts
+the fence, and `infrastructure/rendering/_pdf_combined_preamble.py` inserts
+it before `\begin{document}`.
+
+For the combined PDF, Pandoc's Unicode-engine preamble loads
+`unicode-math` before the inserted `\setmathfont{latinmodern-math.otf}`
+directive. XeLaTeX compiles the assembled TeX. Inspect
+`output/pdf/_combined_manuscript.tex` from the registered project
+checkout to verify the order.
 
 ```latex
 % Core mathematics
