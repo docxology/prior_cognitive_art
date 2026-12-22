@@ -74,21 +74,12 @@ encounters with expectation, ambiguity, affect, and meaning.
 - Deterministic trace: `output/data/deterministic_simulation_trace.json`
 - Deterministic trace manifest: `output/reports/deterministic_simulation_manifest.json`
 - Render freshness manifest: `output/reports/render_manifest.json`
-- Final ULW gate: `.omo/ulw-loop/prior-cognitive-art-publication-readiness-20260707-051719/evidence/final-quality-gate-reassess.md`
+- Render validation report: `output/reports/validation_report.json`
 
-Reproduction commands:
-
-```bash
-uv run pytest tests/
-uv run python scripts/build_publication_package.py
-```
-
-From the `template` checkout root:
-
-```bash
-uv run python -m infrastructure.orchestration link-projects --dry-run
-uv run python scripts/pipeline/stage_03_render.py --project ongoing/Uncategorized/prior_cognitive_art
-```
+Follow the [pinned rendering and verification recipe](rendering_pipeline.md)
+to prepare both locked environments, register the detached worktree, and
+build the publication package before running the tests. The
+[testing guide](testing_philosophy.md) maps those checks to their source tests.
 
 ## Figure Set
 
