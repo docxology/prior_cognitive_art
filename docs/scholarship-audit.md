@@ -7,25 +7,6 @@ conceptual manuscript with one deterministic illustrative simulation trace.
 Sources were promoted only when they directly changed claim boundaries, formal
 inventory, prose, or figure contracts.
 
-The 2026-07-10 continuation pass did not pad the bibliography. It attacked
-the publication oracle and dashboard provenance surfaces, keeping the existing
-source set while tightening the distinction between scholarly support,
-source-owned claims, and generated presentation artifacts.
-A high-depth Perplexity synthesis query timed out during the first readiness
-pass; that work was split into targeted Markov blanket, niche construction,
-hyperprior, active-inference, and Tinbergen/Konner checks and then verified
-against direct bibliographic records where available. A later 2026-07-08
-`sonar-deep-research` pass focused on the title's art claim, material
-engagement, imagination, and cultural niche construction; only stable scholarly
-sources that changed live claims or figures were promoted. A caption-focused
-follow-up pass used Perplexity as discovery, then verified accepted sources
-against direct publisher, PubMed/Europe PMC, JSTOR, Springer, Sage, Cambridge,
-or ScienceDirect records before editing captions, prose, and the claim ledger.
-The 2026-07-09 upstream-bias continuation added first-prior, co-homeostasis,
-allostasis, developmental visceral-dynamics, morphogenesis, ecological active
-inference, and evolutionary active-inference sources because they tightened the
-"before the first prior" claim boundary.
-
 ## Accepted Sources
 
 | Key | Use in paper | Verification note |
@@ -37,7 +18,7 @@ inference, and evolutionary active-inference sources because they tightened the
 | `ciaunica2021first_prior` | Grounds the requested first-prior / co-homeostasis passage and the new upstream-grounding figure while blocking a private hidden-prior reading. | PubMed PMID `33872985`, ScienceDirect, and institutional metadata verify *Consciousness and Cognition* 91, article `103117`, DOI `10.1016/j.concog.2021.103117`. |
 | `allen2018body_first_prior` | Connects the upstream argument to interoceptive predictive processing and the body as a first prior for self-modeling. | Oxford University Press metadata verify the chapter in *The Interoceptive Mind* and DOI `10.1093/oso/9780198811930.003.0002`. |
 | `sterling2012allostasis` | Supports predictive regulation as a physiological constraint layer before explicit learned priors. | ScienceDirect metadata verify *Physiology & Behavior* 106(1), 5-15, DOI `10.1016/j.physbeh.2011.06.004`. |
-| `corcoran2025body_first_teacher` | Adds developmental support for visceral rhythmicity as an early cognitive teacher, not an empirical result of this manuscript. | PubMed PMID `37694720` and Sage metadata verify *Perspectives on Psychological Science* and DOI `10.1177/17456916231185343`. |
+| `corcoran2025body_first_teacher` | Adds developmental support for visceral rhythmicity as an early cognitive teacher, not an empirical result of this manuscript. | [Dated citation check](#corcoran-citation-verification) links the publisher and PubMed records for the January 2025 issue and September 2023 online publication. |
 | `kuchling2020morphogenesis` | Extends the upstream constraint layer into biological pattern formation while preserving the conceptual, non-simulation scope. | PubMed PMID `31320316` and ScienceDirect metadata verify *Physics of Life Reviews* 33, 88-108, DOI `10.1016/j.plrev.2019.06.001`. |
 | `pezzulo2022evolution` | Supports evolved active-inference architectures as shaped constraints before individual learned priors. | PubMed PMID `34957844` and Royal Society metadata verify *Philosophical Transactions B* 377, article `20200531`, DOI `10.1098/rstb.2020.0531`. |
 | `linson2018active_ecological` | Keeps the upstream active-inference reading ecological and embodied rather than skull-bound. | Frontiers metadata verify *Frontiers in Robotics and AI* 5:21, DOI `10.3389/frobt.2018.00021`. |
@@ -66,6 +47,18 @@ inference, and evolutionary active-inference sources because they tightened the
 | `gallagher2022surprise` | Adds an enactive caution around surprise and improvisation, preventing predictive-processing aesthetics from becoming a total theory of open-ended art practice. | Sage metadata verify *Possibility Studies and Society* 1(3), 269-278, DOI `10.1177/27538699221132691`. |
 | `rendell2011runaway` and `morriss_kay2010evolution` | Support the cultural/evolutionary version of prior-craft while keeping it at the level of population-scale analogy. | Royal Society metadata verify DOI `10.1098/rstb.2010.0256`; Journal of Anatomy/Wiley metadata verify DOI `10.1111/j.1469-7580.2009.01160.x`. |
 
+## Corcoran citation verification
+
+Checked December 22, 2026. Andrew W. Corcoran, Kelsey Perrykkad, Daniel
+Feuerriegel, and Jonathan E. Robinson wrote “Body as First Teacher: The Role
+of Rhythmic Visceral Dynamics in Early Cognitive Development,”
+*Perspectives on Psychological Science* 20(1), 45–75. The article appeared
+online on September 11, 2023, and in the January 2025 issue. The bibliography
+uses the issue year and pagination. DOI `10.1177/17456916231185343`, PMID
+`37694720`. [Sage version of record](https://journals.sagepub.com/doi/abs/10.1177/17456916231185343)
+· [Crossref metadata](https://api.crossref.org/works/10.1177/17456916231185343)
+· [PubMed record](https://pubmed.ncbi.nlm.nih.gov/37694720/)
+
 ## Existing Sources Reused With Sharper Boundaries
 
 | Key | Boundary |
@@ -88,12 +81,14 @@ inference, and evolutionary active-inference sources because they tightened the
 | New stochastic or numerical attractor/landscape sources | Rejected for this pass. Fixed-point and attractor language remains deterministic and conceptual; no quantitative dynamical claim is introduced. |
 | Treating developmental niche construction as a fourth termination type | Rejected. The accepted literature supports a constraint on termination, not a new stop in the formal inventory. |
 | Treating predictive processing as a complete theory of art | Rejected. The accepted aesthetics sources support expectation/ambiguity/meaning framing, while 4E and neuroaesthetic critique block reduction to prediction-error reward. |
-| Blog, video, store, encyclopedia, and lab-profile results from the 2026-07-08 Perplexity run | Rejected for manuscript integration. They were useful only as discovery hints; none was promoted without a stable scholarly book, journal, or publisher record. |
+| Blog, video, store, encyclopedia, and lab-profile results | Rejected for manuscript integration. They were useful only as discovery hints; none was promoted without a stable scholarly book, journal, or publisher record. |
 | Treating material engagement as proof that artifacts literally contain predictive models | Rejected. Material-engagement scholarship supports artifact-mediated cognition and creative discovery, not the stronger claim that an artwork itself is a neural or generative model. |
 | Hohwy video/seminar and non-scholarly explainer leads surfaced during caption research | Rejected for citation integration. They were useful discovery cues, but the caption claims were instead backed by peer-reviewed papers, monographs, and publisher records. |
 | Additional active-inference or Markov-blanket review papers beyond the accepted 2012/2023 additions | Deferred. The captions needed one action-loop anchor and one recent FEP scope anchor, not a broad expansion of the active-inference literature review. |
 
-## Manuscript Changes Driven by the Audit
+## Manuscript Changes Recorded in the July Audit
+
+This list records the changes reported in the July 2026 audit.
 
 - Markov blanket prose now distinguishes model-level conditional-independence
   structure, realized organism-environment coupling, and critique boundaries.
@@ -126,3 +121,27 @@ inference, and evolutionary active-inference sources because they tightened the
 - The 2026-07-09 upstream pass added the `first-prior-grounding-stack`
   claim-ledger row and integrated the requested PMID `33872985` source into the
   introduction, methodology, visual atlas, and related-work scope boundary.
+
+## Historical search notes
+
+This section preserves the July 2026 audit's account of its searches,
+tool runs and timeouts.
+
+The 2026-07-10 continuation pass did not pad the bibliography. It attacked
+the publication oracle and dashboard provenance surfaces, keeping the existing
+source set while tightening the distinction between scholarly support,
+source-owned claims, and generated presentation artifacts.
+A high-depth Perplexity synthesis query timed out during the first readiness
+pass; that work was split into targeted Markov blanket, niche construction,
+hyperprior, active-inference, and Tinbergen/Konner checks and then verified
+against direct bibliographic records where available. A later 2026-07-08
+`sonar-deep-research` pass focused on the title's art claim, material
+engagement, imagination, and cultural niche construction; only stable scholarly
+sources that changed live claims or figures were promoted. A caption-focused
+follow-up pass used Perplexity as discovery, then verified accepted sources
+against direct publisher, PubMed/Europe PMC, JSTOR, Springer, Sage, Cambridge,
+or ScienceDirect records before editing captions, prose, and the claim ledger.
+The 2026-07-09 upstream-bias continuation added first-prior, co-homeostasis,
+allostasis, developmental visceral-dynamics, morphogenesis, ecological active
+inference, and evolutionary active-inference sources because they tightened the
+"before the first prior" claim boundary.
