@@ -21,8 +21,8 @@ readiness gate remains green.
 
 ## Reproducibility And Source Package
 
-- [ ] Run `uv run pytest tests/`.
-- [ ] Run `uv run python scripts/build_publication_package.py`.
+- [ ] Follow [rendering and local verification](rendering_pipeline.md) to build
+      the publication package before running the coverage gate.
 - [ ] Confirm `output/reports/render_manifest.json` is present and current.
 - [ ] Run `qpdf --check output/pdf/prior_cognitive_art_combined.pdf`.
 - [ ] Run a PDF text scan for stale planning language, unresolved render tokens,
