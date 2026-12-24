@@ -1,6 +1,7 @@
 # Documentation Audit Report — Prior Cognitive Art
 
 **Date:** 2026-07-10
+**Test-count snapshot:** 2026-12-23
 **Scope:** `prior_cognitive_art` project tree
 **Method:** source-contract parity, generated-surface freshness, bibliography
 closure, rendered-token scans, PDF structural checks, and browser QA.
@@ -17,7 +18,7 @@ closure, rendered-token scans, PDF structural checks, and browser QA.
 | Dashboard inventory parity | **Closed**: counts, sections, metadata, grounding edges, and integrity token agree |
 | Render freshness | **Closed**: hydrated source digest and output hashes agree for Markdown, HTML, PDF, and slides |
 | Conceptual scope | **Closed**: no stochastic or empirical performance claims introduced |
-| Source tests | **93 passed** |
+| Source tests | **98 passed** |
 
 ## Implemented hardening
 

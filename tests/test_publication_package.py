@@ -192,6 +192,91 @@ def test_publication_package_rejects_simulation_manifest_drift() -> None:
     assert "deterministic_simulation_manifest.json trace_path is stale" in issues
 
 
+def test_publication_package_validator_loads_modules_from_target_root(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "src" / "conceptual_model.py").write_text(
+        '''
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class FigureSpec:
+    key: str
+    filename: str
+    caption: str
+    alt_text: str
+    section: str
+    purpose: str
+
+
+def as_records(items):
+    return list(items)
+
+
+def argument_modules():
+    return ()
+
+
+def claim_dependencies():
+    return ()
+
+
+def claim_grounding():
+    return ()
+
+
+def deterministic_simulation_trace():
+    return ()
+
+
+def figure_specs():
+    return ()
+
+
+def formal_claims():
+    return ()
+
+
+def conceptual_integrity_token():
+    return "target-root-token"
+
+
+def quadrant_grid():
+    return ()
+
+
+def symbol_glossary():
+    return ()
+
+
+def termination_catalog():
+    return ()
+
+
+def text_validation_checks():
+    return ()
+
+
+def validate_claim_dependencies():
+    return []
+
+
+def validate_conceptual_contract():
+    return []
+''',
+        encoding="utf-8",
+    )
+
+    ok, issues, expected = validate_publication_package(tmp_path)
+
+    assert ok is False
+    assert expected["figure_count"] == 0
+    assert "missing required JSON artifact: output/reports/conceptual_analysis.json" in issues
+    assert not any(str(tmp_path) in issue for issue in issues)
+
+
 def test_publication_package_rejects_documented_inventory_drift() -> None:
     path = PROJECT_ROOT / "docs/overview.md"
     original = path.read_text(encoding="utf-8")

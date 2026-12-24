@@ -7,25 +7,53 @@ importable and tested; the script is a thin orchestrator around
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+def _load_project_module(project_root: Path, module_name: str) -> ModuleType:
+    """Load a module from the target project root without shadowing this checkout."""
+    root = project_root.resolve()
+    path = root.joinpath(*module_name.split(".")).with_suffix(".py")
+    if not path.is_file():
+        raise FileNotFoundError(f"cannot load {module_name} from {root}")
+    digest = hashlib.sha256(str(root).encode("utf-8")).hexdigest()[:16]
+    isolated_name = f"_prior_cognitive_art_{digest}_{module_name.replace('.', '_')}"
+    cached = sys.modules.get(isolated_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(isolated_name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot create a module spec for {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[isolated_name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
-def _load_project_modules(project_root: Path) -> None:
-    sys.path.insert(0, str(project_root))
+def _try_load_project_module(
+    project_root: Path,
+    module_name: str,
+    issues: list[str],
+) -> ModuleType | None:
+    try:
+        return _load_project_module(project_root, module_name)
+    except (FileNotFoundError, ImportError, OSError):
+        issues.append(f"cannot load required project module {module_name}")
+        return None
 
 
-def _load_json(path: Path, issues: list[str]) -> Any:
+def _load_json(path: Path, issues: list[str], project_root: Path) -> Any:
     label = str(path)
     try:
-        label = str(path.relative_to(PROJECT_ROOT))
+        label = str(path.relative_to(project_root))
     except ValueError:
         pass
     try:
@@ -47,23 +75,23 @@ def _require_files(project_root: Path, relative_paths: tuple[str, ...], issues: 
 
 
 def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
-    _load_project_modules(project_root)
-    from src.conceptual_model import (  # noqa: PLC0415
-        as_records,
-        argument_modules,
-        claim_dependencies,
-        claim_grounding,
-        deterministic_simulation_trace,
-        figure_specs,
-        formal_claims,
-        conceptual_integrity_token,
-        quadrant_grid,
-        symbol_glossary,
-        termination_catalog,
-        text_validation_checks,
-        validate_claim_dependencies,
-        validate_conceptual_contract,
-    )
+    model = _try_load_project_module(project_root, "src.conceptual_model", issues)
+    if model is None:
+        return {}
+    as_records = model.as_records
+    argument_modules = model.argument_modules
+    claim_dependencies = model.claim_dependencies
+    claim_grounding = model.claim_grounding
+    deterministic_simulation_trace = model.deterministic_simulation_trace
+    figure_specs = model.figure_specs
+    formal_claims = model.formal_claims
+    conceptual_integrity_token = model.conceptual_integrity_token
+    quadrant_grid = model.quadrant_grid
+    symbol_glossary = model.symbol_glossary
+    termination_catalog = model.termination_catalog
+    text_validation_checks = model.text_validation_checks
+    validate_claim_dependencies = model.validate_claim_dependencies
+    validate_conceptual_contract = model.validate_conceptual_contract
 
     expected = {
         "figure_count": len(figure_specs()),
@@ -80,7 +108,7 @@ def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
     for error in validate_claim_dependencies():
         issues.append(f"claim dependency error: {error}")
 
-    report = _load_json(project_root / "output/reports/conceptual_analysis.json", issues)
+    report = _load_json(project_root / "output/reports/conceptual_analysis.json", issues, project_root)
     if report is not None and not isinstance(report, dict):
         issues.append("conceptual_analysis.json must be a JSON object")
     if isinstance(report, dict):
@@ -133,13 +161,13 @@ def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
         if report.get("conceptual_integrity_token") != conceptual_integrity_token():
             issues.append("conceptual_analysis.json conceptual_integrity_token drifts from source inventory")
 
-    conceptual_map = _load_json(project_root / "output/data/conceptual_map.json", issues)
+    conceptual_map = _load_json(project_root / "output/data/conceptual_map.json", issues, project_root)
     if conceptual_map is not None and not isinstance(conceptual_map, dict):
         issues.append("conceptual_map.json must be a JSON object")
     if isinstance(report, dict) and isinstance(conceptual_map, dict) and conceptual_map != report:
         issues.append("conceptual_map.json drifts from conceptual_analysis.json")
 
-    trace = _load_json(project_root / "output/data/deterministic_simulation_trace.json", issues)
+    trace = _load_json(project_root / "output/data/deterministic_simulation_trace.json", issues, project_root)
     if trace is not None and not isinstance(trace, dict):
         issues.append("deterministic_simulation_trace.json must be a JSON object")
     if isinstance(trace, dict):
@@ -153,7 +181,7 @@ def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
             issues,
         )
 
-    simulation_manifest = _load_json(project_root / "output/reports/deterministic_simulation_manifest.json", issues)
+    simulation_manifest = _load_json(project_root / "output/reports/deterministic_simulation_manifest.json", issues, project_root)
     if simulation_manifest is not None and not isinstance(simulation_manifest, dict):
         issues.append("deterministic_simulation_manifest.json must be a JSON object")
     if isinstance(simulation_manifest, dict):
@@ -175,13 +203,13 @@ def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
                 issues.append(f"deterministic_simulation_manifest.json must preserve {key}=true")
 
     expected_figure_paths = [f"output/figures/{spec.filename}" for spec in figure_specs()]
-    manifest = _load_json(project_root / "output/reports/figure_manifest.json", issues)
+    manifest = _load_json(project_root / "output/reports/figure_manifest.json", issues, project_root)
     if manifest is not None and not isinstance(manifest, dict):
         issues.append("figure_manifest.json must be a JSON object")
     if isinstance(manifest, dict) and manifest.get("figures") != expected_figure_paths:
         issues.append("figure_manifest.json paths do not match source figure_specs() in order")
 
-    registry = _load_json(project_root / "output/figures/figure_registry.json", issues)
+    registry = _load_json(project_root / "output/figures/figure_registry.json", issues, project_root)
     if registry is not None and not isinstance(registry, dict):
         issues.append("figure_registry.json must be a JSON object")
     if isinstance(registry, dict):
@@ -213,7 +241,7 @@ def _check_counts(project_root: Path, issues: list[str]) -> dict[str, int]:
             if entry != expected_entry:
                 issues.append(f"figure_registry.json metadata drift for {spec.key}")
 
-    variables = _load_json(project_root / "output/data/manuscript_variables.json", issues)
+    variables = _load_json(project_root / "output/data/manuscript_variables.json", issues, project_root)
     if variables is not None and not isinstance(variables, dict):
         issues.append("manuscript_variables.json must be a JSON object")
     if isinstance(variables, dict):
@@ -309,27 +337,27 @@ def _check_deterministic_trace_contract(
 
 
 def _check_dashboard_data(project_root: Path, issues: list[str]) -> None:
-    payload = _load_json(project_root / "output/web/dashboard_data.json", issues)
+    payload = _load_json(project_root / "output/web/dashboard_data.json", issues, project_root)
     if payload is not None and not isinstance(payload, dict):
         issues.append("dashboard_data.json must be a JSON object")
         return
     if not isinstance(payload, dict):
         return
 
-    _load_project_modules(project_root)
-    from src.conceptual_model import (  # noqa: PLC0415
-        argument_modules,
-        as_records,
-        claim_dependencies,
-        claim_grounding,
-        conceptual_integrity_token,
-        figure_specs,
-        formal_claims,
-        quadrant_grid,
-        symbol_glossary,
-        termination_catalog,
-        text_validation_checks,
-    )
+    model = _try_load_project_module(project_root, "src.conceptual_model", issues)
+    if model is None:
+        return
+    argument_modules = model.argument_modules
+    as_records = model.as_records
+    claim_dependencies = model.claim_dependencies
+    claim_grounding = model.claim_grounding
+    conceptual_integrity_token = model.conceptual_integrity_token
+    figure_specs = model.figure_specs
+    formal_claims = model.formal_claims
+    quadrant_grid = model.quadrant_grid
+    symbol_glossary = model.symbol_glossary
+    termination_catalog = model.termination_catalog
+    text_validation_checks = model.text_validation_checks
 
     expected = {
         "schema": "prior_cognitive_art.dashboard_data.v1",
@@ -380,8 +408,12 @@ def _check_documented_inventory_claims(
     expected: dict[str, int],
     issues: list[str],
 ) -> None:
-    _load_project_modules(project_root)
-    from src.conceptual_model import argument_modules, quadrant_grid, termination_catalog  # noqa: PLC0415
+    model = _try_load_project_module(project_root, "src.conceptual_model", issues)
+    if model is None:
+        return
+    argument_modules = model.argument_modules
+    quadrant_grid = model.quadrant_grid
+    termination_catalog = model.termination_catalog
 
     try:
         import yaml  # noqa: PLC0415
@@ -391,15 +423,19 @@ def _check_documented_inventory_claims(
 
     ledger_path = project_root / "data/claim_ledger.yaml"
     bib_path = project_root / "docs/manuscript/references.bib"
+    test_count = sum(
+        len(re.findall(r"^def test_", path.read_text(encoding="utf-8", errors="replace"), flags=re.MULTILINE))
+        for path in sorted((project_root / "tests").glob("test_*.py"))
+    )
     try:
         ledger = yaml.safe_load(ledger_path.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
-        issues.append(f"cannot parse claim ledger for documented counts: {exc}")
+    except (OSError, yaml.YAMLError):
+        issues.append("cannot parse claim ledger for documented counts: data/claim_ledger.yaml")
         ledger = {}
     try:
         bib_text = bib_path.read_text(encoding="utf-8", errors="replace")
-    except OSError as exc:
-        issues.append(f"cannot read references.bib for documented counts: {exc}")
+    except OSError:
+        issues.append("cannot read references.bib for documented counts: docs/manuscript/references.bib")
         bib_text = ""
 
     documented = {
@@ -419,6 +455,7 @@ def _check_documented_inventory_claims(
         "Claim-grounding edges": expected["claim_grounding_count"],
         "Claim ledger": len(ledger.get("claims", [])) if isinstance(ledger, dict) else 0,
         "Bibliography": len(re.findall(r"@\w+\{([^,\s]+)", bib_text)),
+        "Project tests": test_count,
     }
     surfaces = (
         project_root / "docs/overview.md",
@@ -459,10 +496,13 @@ def _check_documented_inventory_claims(
             ("Claim dependency edges", "Claim dependency edges: {value}."),
             ("Claim-grounding edges", "Claim-grounding edges: {value}."),
             ("Bibliography", "Bibliography: {value} BibTeX records"),
+            ("Project tests", "Tests: {value} project tests passed"),
+            ("Project tests", "-> **{value} passed**"),
         ),
         "docs/audit/documentation-audit-report.md": (
             ("Bibliography", "Bibliography bidirectional closure | **Closed**: {value} entries, {value} cited"),
             ("Generated figures", "Generated-artifact count vs docs | **{value} PNGs** = {value} claimed"),
+            ("Project tests", "| Source tests | **{value} passed** |"),
         ),
     }
     stale_paths = (
@@ -473,8 +513,8 @@ def _check_documented_inventory_claims(
     for path in surfaces:
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as exc:
-            issues.append(f"cannot read documented inventory surface {path.relative_to(project_root)}: {exc}")
+        except OSError:
+            issues.append(f"cannot read documented inventory surface {path.relative_to(project_root)}")
             continue
         if any(pattern in text for pattern in stale_paths):
             issues.append(f"{path.relative_to(project_root)} contains stale template-side project path")
@@ -553,7 +593,7 @@ def _check_cover_art(project_root: Path, issues: list[str]) -> None:
     if dimensions != (2048, 2048):
         issues.append(f"cover PNG dimensions={dimensions!r}; expected (2048, 2048)")
 
-    manifest = _load_json(manifest_path, issues)
+    manifest = _load_json(manifest_path, issues, project_root)
     if manifest is not None and not isinstance(manifest, dict):
         issues.append("cover_art_manifest.json must be a JSON object")
     if isinstance(manifest, dict):
@@ -574,7 +614,7 @@ def _check_cover_art(project_root: Path, issues: list[str]) -> None:
 
 
 def _check_validation_report(project_root: Path, issues: list[str]) -> None:
-    report = _load_json(project_root / "output/reports/validation_report.json", issues)
+    report = _load_json(project_root / "output/reports/validation_report.json", issues, project_root)
     if report is None:
         return
     if not isinstance(report, dict):
@@ -611,15 +651,15 @@ def _check_hydrated_manuscript(project_root: Path, issues: list[str]) -> None:
         elif not path.read_text(encoding="utf-8", errors="replace").strip():
             issues.append(f"empty hydrated manuscript section: output/manuscript/{name}")
 
-    _load_project_modules(project_root)
-    from src.conceptual_model import figure_specs  # noqa: PLC0415
+    model = _try_load_project_module(project_root, "src.conceptual_model", issues)
+    figure_specs = model.figure_specs if model is not None else None
 
     hydrated = {
         path.name: path.read_text(encoding="utf-8", errors="replace")
         for path in output_dir.glob("[0-9][0-9]_*.md")
         if path.exists()
     }
-    for spec in figure_specs():
+    for spec in figure_specs() if figure_specs is not None else ():
         name_and_label = re.escape(f"/{spec.filename}){{#fig:{spec.key}}}")
         pattern = re.compile(rf"!\[([^\]]*)\]\((?:\.\./figures|\.\./\.\./output/figures){name_and_label}")
         matches = [
@@ -725,21 +765,19 @@ def validate_publication_package(project_root: Path) -> tuple[bool, list[str], d
     _require_files(project_root, required, issues)
     expected = _check_counts(project_root, issues)
     if expected:
-        _load_project_modules(project_root)
-        from src.conceptual_model import figure_specs  # noqa: PLC0415
-
-        specs = figure_specs()
-        _check_figure_artifacts(project_root, expected["figure_count"], tuple(spec.filename for spec in specs), issues)
+        model = _try_load_project_module(project_root, "src.conceptual_model", issues)
+        if model is not None:
+            specs = model.figure_specs()
+            _check_figure_artifacts(project_root, expected["figure_count"], tuple(spec.filename for spec in specs), issues)
     _check_cover_art(project_root, issues)
     _check_pdf(project_root, issues)
     _check_hydrated_manuscript(project_root, issues)
     _check_validation_report(project_root, issues)
     _check_scholarship_audit_keys(project_root, issues)
     _check_rendered_tokens(project_root, issues)
-    _load_project_modules(project_root)
-    from src.render_manifest import validate_render_manifest  # noqa: PLC0415
-
-    issues.extend(validate_render_manifest(project_root))
+    render_manifest = _try_load_project_module(project_root, "src.render_manifest", issues)
+    if render_manifest is not None:
+        issues.extend(render_manifest.validate_render_manifest(project_root))
     _check_dashboard_data(project_root, issues)
     if expected:
         _check_documented_inventory_claims(project_root, expected, issues)
