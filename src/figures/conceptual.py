@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 from src.conceptual_model import figure_specs
@@ -38,6 +39,7 @@ from ._upstream_figures import draw_first_prior_grounding_stack
 
 
 def generate_all_figures(output_dir: Path) -> list[Path]:
+    random.seed(0)
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = [
         draw_tinbergen_axes(output_dir),

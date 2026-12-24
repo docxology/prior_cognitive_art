@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 import numpy as np
@@ -131,6 +132,7 @@ def _draw_center(ax) -> None:
 
 
 def draw_square_cover_art(output_dir: Path) -> Path:
+    random.seed(0)
     output_dir.mkdir(parents=True, exist_ok=True)
     png_path = output_dir / COVER_ART_FILENAME
     svg_path = output_dir / COVER_ART_SVG_FILENAME

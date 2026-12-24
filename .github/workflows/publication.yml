@@ -1,0 +1,108 @@
+name: Publication contract
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  publication:
+    name: Build and validate publication package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+
+      - name: Check out pinned Template
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: docxology/template
+          ref: 87704feae0a4490ef7dad9c931d268e8c30273c2
+          path: template
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: true
+
+      - name: Install Python interpreters
+        run: uv python install 3.15 3.14
+
+      - name: Install rendering toolchain
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-science \
+            texlive-publishers \
+            texlive-xetex \
+            lmodern \
+            fonts-dejavu-core \
+            poppler-utils \
+            qpdf \
+            librsvg2-bin
+          tools="$RUNNER_TEMP/document-tools"
+          mkdir -p "$tools/pandoc" "$tools/crossref" "$HOME/.local/bin"
+          curl --fail --location --retry 3 --output "$tools/pandoc.tar.gz" \
+            https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz
+          curl --fail --location --retry 3 --output "$tools/crossref.tar.xz" \
+            https://github.com/lierdakil/pandoc-crossref/releases/download/v0.3.27/pandoc-crossref-Linux-X64.tar.xz
+          echo "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac  $tools/pandoc.tar.gz" | sha256sum --check -
+          echo "a986024a9828d6766f0d57509ee49bcf151265dfbadeb0f92143fc987ef7cc66  $tools/crossref.tar.xz" | sha256sum --check -
+          tar -xzf "$tools/pandoc.tar.gz" -C "$tools/pandoc" --strip-components=1
+          tar -xJf "$tools/crossref.tar.xz" -C "$tools/crossref"
+          install -m 755 "$tools/pandoc/bin/pandoc" "$HOME/.local/bin/pandoc"
+          install -m 755 "$tools/crossref/pandoc-crossref" "$HOME/.local/bin/pandoc-crossref"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          pandoc --version | head -1
+          pandoc-crossref --version
+
+      - name: Prepare Template renderer environment
+        working-directory: template
+        run: uv sync --locked --no-dev --python 3.14
+
+      - name: Register project worktree
+        working-directory: project
+        run: git worktree add --detach "$GITHUB_WORKSPACE/template/projects/working/prior_cognitive_art" HEAD
+
+      - name: Prepare project environment
+        working-directory: template/projects/working/prior_cognitive_art
+        run: uv sync --locked --extra dev --python 3.15
+
+      - name: Build publication package
+        working-directory: template/projects/working/prior_cognitive_art
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          uv run --no-sync python scripts/build_publication_package.py
+
+      - name: Run tests with coverage gate
+        working-directory: template/projects/working/prior_cognitive_art
+        run: |
+          set -euo pipefail
+          uv run --no-sync pytest tests/ --cov=src --cov-report=term-missing --cov-report=json:coverage.json
+
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publication-validation
+          path: |
+            template/projects/working/prior_cognitive_art/output/reports/
+            template/projects/working/prior_cognitive_art/coverage.json
+          if-no-files-found: warn

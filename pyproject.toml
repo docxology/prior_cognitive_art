@@ -1,10 +1,11 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "prior_cognitive_art"
 version = "0.1.0"
+license = "CC-BY-NC-4.0"
 description = "Conceptual manuscript scaffold with deterministic visualizations about priors"
 authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}

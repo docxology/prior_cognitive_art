@@ -31,7 +31,7 @@ performance claim.
 - Claim dependency edges: 14.
 - Claim-grounding edges: 12.
 - Bibliography: 81 BibTeX records
-- Tests: 90 project tests passed
+- Tests: 98 project tests passed
 - Rendered PDF: 43 letter-size pages
 
 ## Evidence Summary
@@ -55,7 +55,7 @@ failure rather than a stale-artifact warning.
 
 Additional green checks:
 
-- `uv run pytest tests/` -> **93 passed**.
+- `uv run pytest tests/` -> **98 passed**.
 - `git diff --check` -> clean.
 - `qpdf --check output/pdf/prior_cognitive_art_combined.pdf` -> no syntax or
   stream-encoding errors.

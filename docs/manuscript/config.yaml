@@ -46,7 +46,7 @@ keywords:
   - "conceptual visualization"
 
 metadata:
-  license: "MIT"
+  license: "CC-BY-NC-4.0"
   language: "en"
   conceptual:
     mode: "plain-text argument with deterministic conceptual visualizations and one deterministic illustrative trace"
