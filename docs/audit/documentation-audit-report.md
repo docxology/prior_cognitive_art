@@ -18,7 +18,7 @@ closure, rendered-token scans, PDF structural checks, and browser QA.
 | Dashboard inventory parity | **Closed**: counts, sections, metadata, grounding edges, and integrity token agree |
 | Render freshness | **Closed**: hydrated source digest and output hashes agree for Markdown, HTML, PDF, and slides |
 | Conceptual scope | **Closed**: no stochastic or empirical performance claims introduced |
-| Source tests | **98 passed** |
+| Source tests | **99 passed** |
 
 ## Implemented hardening
 
