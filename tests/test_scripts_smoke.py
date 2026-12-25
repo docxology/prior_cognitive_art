@@ -4,6 +4,7 @@ import subprocess
 import sys
 
 from src.conceptual_model import claim_grounding, figure_specs, formal_claims, symbol_glossary, text_validation_checks
+from src.dashboard import build_dashboard
 from src.documentation import build_api_reference_markdown
 from src.project_paths import project_output_dirs
 
@@ -115,5 +116,6 @@ def test_dashboard_and_docs_scripts_smoke(project_copy: Path) -> None:
     assert dashboard_data["counts"]["Grounding Edges"] == len(claim_grounding())
     assert all((web_figures / spec.filename).exists() for spec in figure_specs())
     assert (project_copy / "output" / "web" / "cover" / "prior_cognitive_art_cover_square.png").exists()
+    build_dashboard(project_copy)
     docs = _run_script("generate_api_docs.py", project_copy, cwd=_template_root())
     assert "api_reference.md" in docs.stdout
