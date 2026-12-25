@@ -80,7 +80,8 @@ first-prior stack, and deterministic trace were also inspected at full size.
 
 The PDF title page, dense methodology prose, visual atlas pages, formal
 supplement, glossary table, and references were rendered to page images and
-inspected. The title page preserves the author block, `DOI: forthcoming`, date,
+inspected. The title page preserves the author block, the published concept
+DOI `10.5281/zenodo.21316510` (version DOI `10.5281/zenodo.21316511`), date,
 and cover. The compact layout uses 9.5pt body text with approximately 11.3pt
 leading and `0.15in` left/right margins; a long methodology heading was
 shortened after inspection to prevent awkward hyphenation.

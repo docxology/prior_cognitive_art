@@ -103,91 +103,67 @@ def test_publication_package_rejects_deterministic_trace_coordinate_drift() -> N
     assert any("step 0 field x" in issue for issue in issues)
 
 
-def test_publication_package_rejects_dashboard_payload_drift() -> None:
-    path = PROJECT_ROOT / "output" / "web" / "dashboard_data.json"
-    original = path.read_bytes()
-    payload = json.loads(original)
+def test_publication_package_rejects_dashboard_payload_drift(project_copy: Path) -> None:
+    path = project_copy / "output" / "web" / "dashboard_data.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
     payload["counts"]["Grounding Edges"] += 1
     path.write_text(json.dumps(payload), encoding="utf-8")
-    try:
-        issues: list[str] = []
-        _check_dashboard_data(PROJECT_ROOT, issues)
-    finally:
-        path.write_bytes(original)
+    issues: list[str] = []
+    _check_dashboard_data(project_copy, issues)
     assert "dashboard_data.json counts drifts from source inventory" in issues
 
 
-def test_publication_package_rejects_figure_metadata_drift() -> None:
-    path = PROJECT_ROOT / "output" / "figures" / "figure_registry.json"
-    original = path.read_bytes()
-    payload = json.loads(original)
+def test_publication_package_rejects_figure_metadata_drift(project_copy: Path) -> None:
+    path = project_copy / "output" / "figures" / "figure_registry.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
     payload["fig:tinbergen_axes"]["alt_text"] = "forged accessibility text"
     path.write_text(json.dumps(payload), encoding="utf-8")
-    try:
-        issues: list[str] = []
-        from src.publication_validation import _check_counts
+    issues: list[str] = []
+    from src.publication_validation import _check_counts
 
-        _check_counts(PROJECT_ROOT, issues)
-    finally:
-        path.write_bytes(original)
+    _check_counts(project_copy, issues)
     assert "figure_registry.json metadata drift for tinbergen_axes" in issues
 
 
-def test_publication_package_rejects_wrong_figure_section() -> None:
-    path = PROJECT_ROOT / "output" / "figures" / "figure_registry.json"
-    original = path.read_bytes()
-    payload = json.loads(original)
+def test_publication_package_rejects_wrong_figure_section(project_copy: Path) -> None:
+    path = project_copy / "output" / "figures" / "figure_registry.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
     payload["fig:tinbergen_axes"]["section"] = "Formal Supplement"
     path.write_text(json.dumps(payload), encoding="utf-8")
-    try:
-        issues: list[str] = []
-        from src.publication_validation import _check_counts
+    issues: list[str] = []
+    from src.publication_validation import _check_counts
 
-        _check_counts(PROJECT_ROOT, issues)
-    finally:
-        path.write_bytes(original)
+    _check_counts(project_copy, issues)
     assert "figure_registry.json metadata drift for tinbergen_axes" in issues
 
 
-def test_publication_package_rejects_hydrated_alt_text_drift() -> None:
-    path = PROJECT_ROOT / "output" / "manuscript" / "03_results.md"
-    original = path.read_bytes()
+def test_publication_package_rejects_hydrated_alt_text_drift(project_copy: Path) -> None:
+    path = project_copy / "output" / "manuscript" / "03_results.md"
     text = path.read_text(encoding="utf-8")
     text = text.replace("Four colored panels arrange mechanism", "FORGED alt text", 1)
     path.write_text(text, encoding="utf-8")
-    try:
-        issues: list[str] = []
-        _check_hydrated_manuscript(PROJECT_ROOT, issues)
-    finally:
-        path.write_bytes(original)
+    issues: list[str] = []
+    _check_hydrated_manuscript(project_copy, issues)
     assert "hydrated manuscript alt text drift for tinbergen_axes" in issues
 
 
-def test_publication_package_rejects_stale_render_manifest() -> None:
-    path = PROJECT_ROOT / "output" / "reports" / "render_manifest.json"
-    original = path.read_bytes()
-    payload = json.loads(original)
+def test_publication_package_rejects_stale_render_manifest(project_copy: Path) -> None:
+    path = project_copy / "output" / "reports" / "render_manifest.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
     payload["source_digest"] = "0" * 64
     path.write_text(json.dumps(payload), encoding="utf-8")
-    try:
-        from src.render_manifest import validate_render_manifest
+    from src.render_manifest import validate_render_manifest
 
-        issues = validate_render_manifest(PROJECT_ROOT)
-    finally:
-        path.write_bytes(original)
+    issues = validate_render_manifest(project_copy)
     assert any("source_digest" in issue for issue in issues)
 
 
-def test_publication_package_rejects_simulation_manifest_drift() -> None:
-    path = PROJECT_ROOT / "output" / "reports" / "deterministic_simulation_manifest.json"
-    original = path.read_bytes()
-    payload = json.loads(original)
+def test_publication_package_rejects_simulation_manifest_drift(project_copy: Path) -> None:
+    path = project_copy / "output" / "reports" / "deterministic_simulation_manifest.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
     payload["trace_path"] = "output/data/stale_trace.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
-    try:
-        ok, issues, _ = validate_publication_package(PROJECT_ROOT)
-    finally:
-        path.write_bytes(original)
+    ok, issues, _ = validate_publication_package(project_copy)
     assert ok is False
     assert "deterministic_simulation_manifest.json trace_path is stale" in issues
 
@@ -277,14 +253,44 @@ def validate_conceptual_contract():
     assert not any(str(tmp_path) in issue for issue in issues)
 
 
-def test_publication_package_rejects_documented_inventory_drift() -> None:
-    path = PROJECT_ROOT / "docs/overview.md"
+def test_publication_package_validator_reports_target_syntax_errors(tmp_path: Path) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "src" / "conceptual_model.py").write_text("def broken(:\n", encoding="utf-8")
+
+    ok, issues, expected = validate_publication_package(tmp_path)
+
+    assert ok is False
+    assert expected == {}
+    assert any(
+        "cannot load required project module src.conceptual_model" in issue
+        and "invalid target module syntax" in issue
+        for issue in issues
+    )
+    assert not any(str(tmp_path) in issue for issue in issues)
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--project-root", str(tmp_path), "--json"],
+        cwd=PROJECT_ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is False
+    assert any("invalid target module syntax" in issue for issue in payload["issues"])
+    assert "Traceback" not in result.stderr
+
+
+def test_publication_package_rejects_documented_inventory_drift(project_copy: Path) -> None:
+    path = project_copy / "docs/overview.md"
     original = path.read_text(encoding="utf-8")
     path.write_text(original.replace("| Generated figures | 21 |", "| Generated figures | 20 |"), encoding="utf-8")
     try:
         issues: list[str] = []
         _check_documented_inventory_claims(
-            PROJECT_ROOT,
+            project_copy,
             {
                 "figure_count": len(figure_specs()),
                 "formal_claim_count": 12,

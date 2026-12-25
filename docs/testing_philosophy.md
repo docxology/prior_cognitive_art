@@ -13,9 +13,9 @@ Tests should guard the project contract:
 - The analysis, manuscript hydration, dashboard, and API documentation scripts produce the expected files in subprocess smoke tests.
 - The conceptual integrity token is stable and 16 characters long.
 
-Tests exercise the local workflow in temporary directories or the project
-`output/` directory. Focused negative controls also substitute invalid
-records or definitions to verify the validators report errors.
+Tests exercise the local workflow in temporary directories. Focused negative
+controls substitute invalid records or definitions in disposable project
+copies to verify the validators report errors.
 
 ## Current test suite
 
