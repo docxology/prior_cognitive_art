@@ -42,7 +42,8 @@ readiness gate remains green.
 - [ ] Confirm the square cover art is 2048 x 2048 pixels and visually legible
       at thumbnail size.
 - [ ] Confirm the title page shows the cover art, automatic render date, and
-      `DOI: forthcoming`.
+      the published concept DOI `10.5281/zenodo.21316510` (version DOI
+      `10.5281/zenodo.21316511`).
 - [ ] Serve `output/` as the web root and open `/web/index.html` in a browser;
       confirm no missing images, console errors, broken links, stale counts,
       raw citation markers, or unresolved tokens at desktop and mobile widths.

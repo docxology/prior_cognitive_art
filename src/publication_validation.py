@@ -34,7 +34,11 @@ def _load_project_module(project_root: Path, module_name: str) -> ModuleType:
         raise ImportError(f"cannot create a module spec for {path}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[isolated_name] = module
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(isolated_name, None)
+        raise
     return module
 
 
@@ -47,6 +51,11 @@ def _try_load_project_module(
         return _load_project_module(project_root, module_name)
     except (FileNotFoundError, ImportError, OSError):
         issues.append(f"cannot load required project module {module_name}")
+        return None
+    except SyntaxError as exc:
+        issues.append(
+            f"cannot load required project module {module_name}: invalid target module syntax ({exc.msg})"
+        )
         return None
 
 

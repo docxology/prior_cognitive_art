@@ -31,7 +31,7 @@ performance claim.
 - Claim dependency edges: 14.
 - Claim-grounding edges: 12.
 - Bibliography: 81 BibTeX records
-- Tests: 98 project tests passed
+- Tests: 99 project tests passed
 - Rendered PDF: 43 letter-size pages
 
 ## Evidence Summary
@@ -55,7 +55,7 @@ failure rather than a stale-artifact warning.
 
 Additional green checks:
 
-- `uv run pytest tests/` -> **98 passed**.
+- `uv run pytest tests/` -> **99 passed**.
 - `git diff --check` -> clean.
 - `qpdf --check output/pdf/prior_cognitive_art_combined.pdf` -> no syntax or
   stream-encoding errors.
@@ -80,7 +80,8 @@ first-prior stack, and deterministic trace were also inspected at full size.
 
 The PDF title page, dense methodology prose, visual atlas pages, formal
 supplement, glossary table, and references were rendered to page images and
-inspected. The title page preserves the author block, `DOI: forthcoming`, date,
+inspected. The title page preserves the author block, the published concept
+DOI `10.5281/zenodo.21316510` (version DOI `10.5281/zenodo.21316511`), date,
 and cover. The compact layout uses 9.5pt body text with approximately 11.3pt
 leading and `0.15in` left/right margins; a long methodology heading was
 shortened after inspection to prevent awkward hyphenation.
