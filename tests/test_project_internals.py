@@ -417,10 +417,12 @@ def test_metadata_versions_are_consistent() -> None:
 
     cit = yaml.safe_load((PROJECT_ROOT / "CITATION.cff").read_text())
     cit_ver = cit["version"]
+    zenodo = json.loads((PROJECT_ROOT / ".zenodo.json").read_text())
+    zenodo_ver = zenodo["version"]
 
-    assert pyproj_ver == config_ver == codemeta_ver == cit_ver, (
+    assert pyproj_ver == config_ver == codemeta_ver == cit_ver == zenodo_ver, (
         f"Version mismatch: pyproject={pyproj_ver}, config={config_ver}, "
-        f"codemeta={codemeta_ver}, citation={cit_ver}"
+        f"codemeta={codemeta_ver}, citation={cit_ver}, zenodo={zenodo_ver}"
     )
 
 
@@ -429,7 +431,7 @@ def test_cover_metadata_uses_dynamic_date_and_published_doi() -> None:
 
     config = yaml.safe_load((PROJECT_ROOT / "docs" / "manuscript" / "config.yaml").read_text())
     publication = config["publication"]
-    assert "date" not in config["paper"]
+    assert config["paper"]["date"] == "2026-07-12"
     assert config["paper"]["cover"]["image"] == "cover/prior_cognitive_art_cover_square.png"
     assert publication["doi"] == "10.5281/zenodo.21316510"
     assert publication["version_doi"] == "10.5281/zenodo.21316511"

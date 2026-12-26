@@ -1,7 +1,10 @@
+manuscript_dir: docs/manuscript
+
 paper:
   title: "Prior Cognitive Art"
   subtitle: "Tinbergen Axes, Hyperprior Regress, and Fixed-Point Explanation"
   version: "0.1.0"
+  date: "2026-07-12"
   cover:
     image: "cover/prior_cognitive_art_cover_square.png"
 
@@ -15,6 +18,7 @@ authors:
 publication:
   doi: "10.5281/zenodo.21316510"
   doi_status: "published"
+  release_status: "published"
   github_repository: "docxology/prior_cognitive_art"
   repository_url: "https://github.com/docxology/prior_cognitive_art"
   repository_label: "docxology/prior_cognitive_art"

@@ -6,10 +6,15 @@ All notable changes to `prior_cognitive_art` are documented here. The format fol
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-26
+## [0.1.0] - 2026-07-12
 
 ### Added
 
-- Docxology public-repository standard surfaces: `docs/`, `docs/manuscript/`,
-  `docs/api/`, `docs/guides/`, verification notes, citation metadata, tests/CI
-  baseline, and version alignment.
+- Public v0.1.0 conceptual manuscript with Zenodo record
+  `10.5281/zenodo.21316511` (concept DOI `10.5281/zenodo.21316510`),
+  deterministic figures, and the source-bound publication package.
+- Docxology public-repository standard surfaces (`docs/`, `docs/manuscript/`,
+  `docs/api/`, verification notes, citation metadata, tests/CI baseline) and
+  version alignment.
+- Post-publication remediation metadata consistency across pyproject,
+  CITATION, codemeta, Zenodo, and manuscript config, plus CI/publication gates.
