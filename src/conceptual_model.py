@@ -744,8 +744,8 @@ def formal_claims() -> tuple[FormalClaim, ...]:
             expression="$X^* = \\Phi(X^*)$ and $M=(a,s)$ with $\\Pr(\\eta\\mid\\mu,a,s)=\\Pr(\\eta\\mid a,s)$.",
             reading=(
                 "The blanket claim is conditional and model-level: for a selected state partition, "
-                "active and sensory variables M=(a,s) screen internal states \\mu from external states "
-                "\\eta. The fixed point supplies an organizational context, not a proof that this "
+                "active and sensory variables M=(a,s) screen internal states $\\mu$ from external states "
+                "$\\eta$. The fixed point supplies an organizational context, not a proof that this "
                 "conditional-independence boundary is a literal biological membrane."
             ),
             symbol_keys=("M", "Phi", "X_star", "a", "s", "eta", "mu"),

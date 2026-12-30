@@ -52,6 +52,7 @@ def test_generate_variables_uses_concept_inventory(tmp_path: Path) -> None:
     assert "Ontogeny" in variables["QUADRANT_TABLE_ROWS"]
     assert "fixed-point" in variables["TERMINATION_BULLETS"]
     assert "Formal Claim F1" in variables["FORMAL_CLAIMS"]
+    assert r"internal states $\mu$ from external states $\eta$" in variables["FORMAL_CLAIMS"]
     assert "$Q_T$" in variables["SYMBOL_GLOSSARY_ROWS"]
     assert "integrity_signature" in variables["TEXT_VALIDATION_TABLE_ROWS"]
     assert len(variables["CONCEPTUAL_INTEGRITY_TOKEN"]) == 16
