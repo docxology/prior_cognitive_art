@@ -28,6 +28,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from src.manuscript_variables import preview_variables
+
 try:
     import yaml
 except ImportError:  # lightweight stdlib-only fallback for minimal manuscript validation
@@ -37,6 +39,7 @@ MANUSCRIPT_DIR = Path("docs/manuscript")
 DEFAULT_OUTPUT_DIR = Path("output/manuscript")
 RENDER_SCHEMA = "docxology-manuscript-render/2"
 SOURCE_DATE_EPOCH = "1798156800"  # 2026-12-25T00:00:00Z, fixed for reproducible PDF dates
+_TOKEN = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 _PLACEHOLDER = re.compile(r"\{\{[^{}]+\}\}|<<[A-Z][A-Z0-9_]+>>")
 
 
@@ -87,12 +90,22 @@ def _listed_files(root: Path, config: dict[str, object]) -> tuple[list[str], lis
             errors.append(f"config.yaml: file escapes docs/manuscript/: {item}")
             continue
         names.append(item)
+    numbered = sorted(path.name for path in base.glob("[0-9][0-9]_*.md") if path.is_file())
+    if names != numbered:
+        errors.append("config.yaml: files must list all numbered sections once in order")
     return names, errors
 
 
 def validate_manuscript(root: Path) -> list[dict[str, str]]:
-    """Validate the manuscript layout and sources; return check records."""
+    """Validate the manuscript layout and resolve its source tokens."""
+    checks, _ = _resolve_manuscript(root)
+    return checks
+
+
+def _resolve_manuscript(root: Path) -> tuple[list[dict[str, str]], dict[str, str]]:
+    """Return the checks and resolved sections in the configured order."""
     root = Path(root).resolve()
+    sections: dict[str, str] = {}
     base = manuscript_dir(root)
     checks: list[dict[str, str]] = []
     checks.append(_check("manuscript.dir", "required", base.is_dir(), str(MANUSCRIPT_DIR)))
@@ -111,12 +124,12 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
         )
     )
     if not config_path.is_file():
-        return checks
+        return checks, sections
     try:
         config = load_config(root)
     except Exception as error:
         checks.append(_check("manuscript.config.parse", "required", False, f"cannot parse config.yaml: {error}"))
-        return checks
+        return checks, sections
 
     paper = config.get("paper")
     paper = paper if isinstance(paper, dict) else {}
@@ -150,6 +163,14 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
 
     names, errors = _listed_files(root, config)
     checks.append(_check("manuscript.files", "required", not errors and bool(names), "; ".join(errors) or f"{len(names)} sections"))
+    if any(check["status"] == "fail" for check in checks):
+        return checks, sections
+    try:
+        variables = preview_variables(root, config)
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        checks.append(_check("manuscript.variables", "required", False, f"cannot resolve variables: {error}"))
+        return checks, sections
+
     missing: list[str] = []
     placeholders: list[str] = []
     for name in names:
@@ -157,9 +178,11 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
         if not candidate.is_file() or candidate.stat().st_size == 0:
             missing.append(name)
             continue
-        text = candidate.read_text(encoding="utf-8", errors="replace")
-        if _PLACEHOLDER.search(text):
+        text = candidate.read_text(encoding="utf-8")
+        resolved = _TOKEN.sub(lambda match: variables.get(match[1], match[0]), text)
+        if _PLACEHOLDER.search(resolved):
             placeholders.append(name)
+        sections[name] = resolved
     checks.append(_check("manuscript.files.exist", "required", not missing, ", ".join(missing) or "all present and non-empty"))
     checks.append(
         _check("manuscript.placeholders", "required", not placeholders, ", ".join(placeholders) or "no unresolved placeholders")
@@ -172,7 +195,11 @@ def validate_manuscript(root: Path) -> list[dict[str, str]]:
             str(MANUSCRIPT_DIR / "figures"),
         )
     )
-    return checks
+    return checks, sections
+
+
+def _combined_text(sections: dict[str, str]) -> str:
+    return "\n\n".join(text.strip() for text in sections.values()) + "\n"
 
 
 def _pandoc() -> str | None:
@@ -234,27 +261,26 @@ def render_manuscript(
 ) -> dict[str, object]:
     """Validate and render the manuscript; return the render manifest."""
     root = Path(root).resolve()
-    checks = validate_manuscript(root)
+    checks, sections = _resolve_manuscript(root)
     failures = [c for c in checks if c["status"] == "fail"]
     if failures:
         raise ValueError("manuscript validation failed: " + "; ".join(c["check"] for c in failures))
 
     config = load_config(root)
     base = manuscript_dir(root)
-    names, _ = _listed_files(root, config)
     paper = config["paper"]  # type: ignore[index]
     title = str(paper["title"])
     version = str(paper["version"])
 
     out = (Path(output_dir) if output_dir else root / DEFAULT_OUTPUT_DIR).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    combined = "\n\n".join((base / name).read_text(encoding="utf-8").strip() for name in names) + "\n"
+    combined = _combined_text(sections)
     combined_path = out / "_combined_manuscript.md"
     combined_path.write_text(combined, encoding="utf-8")
 
     env = dict(os.environ)
     env["SOURCE_DATE_EPOCH"] = SOURCE_DATE_EPOCH
-    renderers: dict[str, str] = {"md": "builtin-concat"}
+    renderers: dict[str, str] = {"md": "source-preview"}
     outputs: dict[str, str] = {"_combined_manuscript.md": _sha256(combined_path)}
     skipped: list[str] = []
     requested = tuple(formats)
@@ -314,7 +340,7 @@ def render_manuscript(
         "schema": RENDER_SCHEMA,
         "title": title,
         "version": version,
-        "sources": {name: _sha256(base / name) for name in names},
+        "sources": {name: _sha256(base / name) for name in sections},
         "bibliography": _sha256(base / "references.bib"),
         "config": _sha256(base / "config.yaml"),
         "outputs": outputs,
@@ -329,7 +355,7 @@ def render_manuscript(
 def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[str, str]]:
     """Validate sources and verify the rendered output against its manifest."""
     root = Path(root).resolve()
-    checks = validate_manuscript(root)
+    checks, sections = _resolve_manuscript(root)
     out = (Path(output_dir) if output_dir else root / DEFAULT_OUTPUT_DIR).resolve()
     manifest_path = out / "render_manifest.json"
     if not manifest_path.is_file():
@@ -340,11 +366,31 @@ def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[st
     except json.JSONDecodeError as error:
         checks.append(_check("manuscript.render.manifest", "required", False, f"invalid manifest: {error}"))
         return checks
+    if not isinstance(manifest, dict):
+        checks.append(_check("manuscript.render.manifest", "required", False, "expected a JSON object"))
+        return checks
+    if any(check["status"] == "fail" for check in checks):
+        return checks
+
     base = manuscript_dir(root)
-    sources = manifest.get("sources") or {}
-    stale = [name for name, digest in sources.items() if not (base / name).is_file() or _sha256(base / name) != digest]
-    checks.append(_check("manuscript.render.sources", "required", not stale, ", ".join(stale) or "sources match manifest"))
-    outputs = manifest.get("outputs") or {}
+    sources = {name: _sha256(base / name) for name in sections}
+    inputs_match = (
+        manifest.get("sources") == sources
+        and manifest.get("config") == _sha256(base / "config.yaml")
+        and manifest.get("bibliography") == _sha256(base / "references.bib")
+    )
+    checks.append(_check("manuscript.render.sources", "required", inputs_match,
+                         "inputs match manifest" if inputs_match else "section, config or bibliography drift"))
+
+    # Model-derived text can change without an edit to a Markdown source.
+    combined = out / "_combined_manuscript.md"
+    current = combined.is_file() and combined.read_text(encoding="utf-8") == _combined_text(sections)
+    checks.append(_check("manuscript.render.preview", "required", current,
+                         "resolved preview is current" if current else "missing or stale resolved preview"))
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, dict) or combined.name not in outputs:
+        checks.append(_check("manuscript.render.outputs", "required", False, "missing combined output digest"))
+        return checks
     bad = [name for name, digest in outputs.items() if not (out / name).is_file() or _sha256(out / name) != digest]
     checks.append(_check("manuscript.render.outputs", "required", not bad, ", ".join(bad) or "outputs match manifest"))
     return checks
