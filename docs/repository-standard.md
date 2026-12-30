@@ -2,10 +2,9 @@
 
 This document is the normative standard for repositories in the `docxology`
 fleet. It is aligned with `docxology/template` (the manuscript-rendering and
-research-codebase meta-repo) and demonstrated by this repository,
-`docxology/template_docxology_public`. The conformance checker in
-`src/template_docxology_public/compliance.py` and `compliance_profile.yaml`
-implement the machine-checkable subset.
+research-codebase meta-repo). The shared conformance checker belongs to
+`docxology/template_docxology_public`. This repository supplies a
+[profile](../compliance_profile.yaml) and [local checks](verification.md).
 
 Requirement words: **MUST** = required (checker failure if absent),
 **SHOULD** = recommended (checker warning if absent).
@@ -72,7 +71,8 @@ Standalone public repositories carry their manuscript sources under
 Additional rules:
 
 - No unresolved result placeholders such as `{{token}}` or `<<TOKEN>>` may
-  remain in manuscript sections.
+  remain in resolved manuscript sections. The authored sources retain their
+  [generator tokens](guides/manuscript-rendering.md).
 - Rendered output belongs under `output/manuscript/` (ignored, regenerable) and
   MUST include a deterministic `render_manifest.json` with SHA-256 digests of
   sources, bibliography, config, and outputs.
@@ -89,8 +89,10 @@ Additional rules:
   generated.
 - `docs/api/index.md` SHOULD be a complete API reference generated from the
   package (for Python: modules, public functions, signatures, summaries).
-- Generated API docs MUST be reproducible: `scripts/build_api_docs.py --check`
-  MUST fail when committed docs differ from generator output. Never hand-edit
+- Generated API docs MUST be reproducible. Check any committed generated docs
+  against their generator and fail on drift. Here the [generator](../scripts/generate_api_docs.py)
+  writes to `output/docs/` in the publication build. The [API tests](verification.md)
+  compare the generated reference with the conceptual inventory. Never hand-edit
   generated API docs.
 
 ## 6. Tests and CI contract
@@ -149,13 +151,9 @@ meta-repo. Compliance with its conventions means, at minimum:
 
 ## 10. Fleet conformance workflow
 
-Run the checker against one repository or a directory of checkouts:
-
-```bash
-python scripts/check_compliance.py --root /path/to/repo
-python scripts/check_compliance.py --root /path/to/repo --json
-python scripts/check_compliance.py --fleet /Volumes/GitVault/Username/docxology/Public
-```
+Run fleet conformance checks from the separate checker installation.
+For this checkout, use the [local verification guide](verification.md) for
+the Markdown preview, API reference tests and publication gates.
 
 Discovery issues across the fleet use five severity labels in the title prefix:
 
@@ -172,8 +170,8 @@ Discovery issues across the fleet use five severity labels in the title prefix:
 - [ ] README, LICENSE, CITATION.cff, CHANGELOG.md, AGENTS.md, CONTRIBUTING.md, pyproject.toml
 - [ ] docs/README.md, docs/documentation-index.md, docs/repository-standard.md, docs/verification.md
 - [ ] docs/guides/ (≥2), docs/releases/, docs/manuscript/, docs/api/
-- [ ] docs/manuscript/config.yaml valid; sections and references present; no placeholders
+- [ ] docs/manuscript/config.yaml valid, all sections and references present, no unresolved tokens after hydration
 - [ ] scripts: version check, API docs check, manuscript validate/render/check, compliance check
 - [ ] tests/ with real tests; .github/workflows CI runs tests and checks
 - [ ] Version consistent in pyproject, package, CITATION.cff, CHANGELOG.md
-- [ ] `python scripts/check_compliance.py --root .` passes all required checks
+- [ ] Local verification passes and any fleet audit is recorded separately

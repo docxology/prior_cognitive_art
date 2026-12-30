@@ -17,7 +17,8 @@ analysis workflow (`src/analysis/workflow.py`), deterministic figure generation
 
 ## Verification
 
-The publication workflow runs the local build and test suite:
+After the [pinned setup](../rendering_pipeline.md), the publication workflow
+runs the local build and test suite.
 
 ```bash
 uv sync --locked --extra dev --python 3.15
@@ -25,6 +26,7 @@ uv run --no-sync python scripts/build_publication_package.py
 uv run --no-sync pytest tests/ --cov=src --cov-report=term-missing --cov-report=json:coverage.json
 ```
 
-The full hydrated manuscript remains under `docs/manuscript/`; this overview
-plus the conclusion, scope, and references sections are the placeholder-free
-repository-standard view. Version is 0.1.0.
+The [configuration](config.yaml) lists the ten numbered source sections.
+This overview is supporting documentation. The [standalone check](../verification.md)
+resolves the full text as a draft. The publication build writes hydrated
+sections to `output/manuscript/` using the generated analysis records.

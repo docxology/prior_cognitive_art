@@ -6,6 +6,13 @@ All notable changes to `prior_cognitive_art` are documented here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- The offline manuscript check resolves and verifies all ten ordered source
+  sections, including their generated conceptual content.
+- Verification guidance and the compliance profile now use the available
+  preview, API reference tests and registered publication build.
+
 ## [0.1.0] - 2026-07-12
 
 ### Added

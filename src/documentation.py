@@ -104,6 +104,7 @@ def build_api_reference_markdown() -> str:
         "",
         "- `generate_variables(project_root, require_analysis_outputs=)` —",
         "  builds the token dictionary for manuscript hydration.",
+        "- `preview_variables(project_root, config)` — builds the source-only draft mapping.",
         "- `save_variables(variables, out_path)` — writes sorted JSON.",
         "",
         "### `src.project_paths`",

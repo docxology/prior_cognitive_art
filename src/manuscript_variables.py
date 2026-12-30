@@ -9,8 +9,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from ._runtime import get_logger
 from .conceptual_model import (
     argument_modules,
@@ -37,6 +35,8 @@ def _build_timestamp() -> str:
 
 
 def _load_config(project_root: Path) -> dict[str, Any]:
+    import yaml
+
     config_path = project_root / "docs" / "manuscript" / "config.yaml"
     if not config_path.exists():
         logger.warning("Config file not found: %s", config_path)
@@ -191,10 +191,38 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
         )
 
     artifact_counts = _count_output_artifacts(project_root)
+    generation = report.get("generation", {})
+    return {
+        **_source_variables(project_root, config),
+        "CONCEPTUAL_REPORT_STATUS": "available" if report else "draft",
+        "PYTHON_VERSION": str(generation.get("python_version", platform.python_version())),
+        "PLATFORM": str(generation.get("platform", platform.platform())),
+        "GENERATION_TIMESTAMP": str(generation.get("generated_at", _build_timestamp())),
+        "ARTIFACT_FIGURES": str(artifact_counts.get("figures", 0)),
+        "ARTIFACT_DATA_FILES": str(artifact_counts.get("data", 0)),
+        "ARTIFACT_REPORTS": str(artifact_counts.get("reports", 0)),
+    }
+
+
+def preview_variables(project_root: Path, config: dict[str, Any]) -> dict[str, str]:
+    """Resolve the source-only draft without reading prior runs or claiming run evidence."""
+    unavailable = "not recorded in the source preview"
+    return {
+        **_source_variables(project_root, config),
+        "CONCEPTUAL_REPORT_STATUS": "draft (source preview)",
+        "PYTHON_VERSION": unavailable,
+        "PLATFORM": unavailable,
+        "GENERATION_TIMESTAMP": unavailable,
+        "ARTIFACT_FIGURES": unavailable,
+        "ARTIFACT_DATA_FILES": unavailable,
+        "ARTIFACT_REPORTS": unavailable,
+    }
+
+
+def _source_variables(project_root: Path, config: dict[str, Any]) -> dict[str, str]:
     paper = config.get("paper", {})
     metadata = config.get("metadata", {})
     conceptual = metadata.get("conceptual", {})
-    generation = report.get("generation", {})
     thesis = conceptual.get(
         "thesis",
         "A prior is not explained by stacking more priors; it is located by mechanism, function, history, and fixed-point organization.",
@@ -233,16 +261,9 @@ def generate_variables(project_root: Path, *, require_analysis_outputs: bool = F
         "CLAIM_DEPENDENCIES": _markdown_claim_dependencies(),
         "CLAIM_GROUNDING": _markdown_claim_grounding(),
         "CONCEPTUAL_INTEGRITY_TOKEN": conceptual_integrity_token(),
-        "CONCEPTUAL_REPORT_STATUS": "available" if report else "draft",
-        "PYTHON_VERSION": str(generation.get("python_version", platform.python_version())),
-        "PLATFORM": str(generation.get("platform", platform.platform())),
-        "GENERATION_TIMESTAMP": str(generation.get("generated_at", _build_timestamp())),
         "CONFIG_HASH": _compute_config_hash(project_root),
         "CONFIG_FIRST_AUTHOR": (config.get("authors") or [{}])[0].get("name", "Project Author"),
         "CONFIG_KEYWORDS": ", ".join(config.get("keywords", [])),
-        "ARTIFACT_FIGURES": str(artifact_counts.get("figures", 0)),
-        "ARTIFACT_DATA_FILES": str(artifact_counts.get("data", 0)),
-        "ARTIFACT_REPORTS": str(artifact_counts.get("reports", 0)),
         **_figure_alt_text_variables(),
     }
 
