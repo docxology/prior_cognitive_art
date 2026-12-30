@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +43,13 @@ class ManuscriptPreviewTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout
+
+    def test_published_overview_avoids_checkout_relative_links(self) -> None:
+        # Combined HTML resolves the overview outside the repository's docs tree.
+        overview = (self.base / "repository_overview.md").read_text(encoding="utf-8")
+        targets = re.findall(r"(?<!!)\[[^\]]+\]\(([^)]+)\)", overview)
+        for target in targets:
+            self.assertTrue(target.startswith(("https://", "http://", "#", "mailto:")), target)
 
     def test_resolves_all_sections_in_order_and_preserves_sources(self) -> None:
         self.assertEqual(len(self.sections), 10)

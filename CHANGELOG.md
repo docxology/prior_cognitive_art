@@ -8,6 +8,8 @@ All notable changes to `prior_cognitive_art` are documented here. The format fol
 
 ### Fixed
 
+- The combined HTML overview names the verification files without linking to
+  paths outside the publication package.
 - The offline manuscript check resolves and verifies all ten ordered source
   sections, including their generated conceptual content.
 - Verification guidance and the compliance profile now use the available
