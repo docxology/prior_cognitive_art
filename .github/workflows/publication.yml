@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: docxology/template
-          ref: 87704feae0a4490ef7dad9c931d268e8c30273c2
+          ref: 13bf006c20ca3b92ad8e53d7d1d400789d45eb7e
           path: template
           persist-credentials: false
 

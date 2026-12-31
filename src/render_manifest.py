@@ -49,7 +49,11 @@ def stamp_render_input_fingerprint(project_root: Path) -> str:
     first = paths[0]
     clean = _without_fingerprint(first.read_text(encoding="utf-8"))
     marker = f"<!-- prior-cognitive-art-render-input: {digest} -->\n\n"
-    first.write_text(marker + clean, encoding="utf-8")
+    # A leading HTML block creates a separate empty frame in Pandoc Beamer.
+    # Keep the original heading separator outside the removable marker.
+    heading = re.match(r"^# [^\n]+\n{2,}", clean)
+    offset = heading.end() if heading else 0
+    first.write_text(clean[:offset] + marker + clean[offset:], encoding="utf-8")
     return digest
 
 
