@@ -6,6 +6,16 @@
 **Method:** source-contract parity, generated-surface freshness, bibliography
 closure, rendered-token scans, PDF structural checks, and browser QA.
 
+## Current test inventory
+
+Inventory date 2026-12-31 (UTC). The source count follows the publication validator.
+It counts top-level test functions once, regardless of parameter values.
+Methods in test classes are separate. The dated audit below is unchanged.
+
+| Check | Result |
+|---|---|
+| Source tests | **100 passed** |
+
 ## Audit Results
 
 | Check | Result |

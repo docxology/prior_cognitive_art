@@ -2,6 +2,15 @@
 
 Date: 2026-07-10
 
+## Current test inventory
+
+Inventory date 2026-12-31 (UTC). The source count follows the publication validator.
+It counts top-level test functions once, regardless of parameter values.
+Methods in test classes are separate. The dated audit below is unchanged.
+
+- Tests: 100 project tests passed (top-level functions).
+- Top-level functions in the full pytest run -> **100 passed**.
+
 ## Readiness Decision
 
 Current decision: ready for venue-neutral preprint / working-paper circulation.

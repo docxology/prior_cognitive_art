@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from src.render_manifest import (
+    render_input_digest,
     stamp_render_input_fingerprint,
     validate_render_manifest,
     write_render_manifest,
@@ -68,3 +69,22 @@ def test_render_manifest_requires_hydrated_sources(rendered_package: Path) -> No
     assert validate_render_manifest(rendered_package)[0].startswith(
         "cannot hash hydrated manuscript for render freshness:"
     )
+
+
+@pytest.mark.parametrize("opening", ["# Abstract\n\n", "# Abstract\n\n\n", ""])
+def test_fingerprint_preserves_content_and_opening_heading(tmp_path: Path, opening: str) -> None:
+    sources = tmp_path / "output" / "manuscript"
+    sources.mkdir(parents=True)
+    first = sources / "00_abstract.md"
+    body = "A conceptual manuscript.\n"
+    first.write_text(opening + body, encoding="utf-8")
+    digest = render_input_digest(tmp_path)
+    marker = f"<!-- prior-cognitive-art-render-input: {digest} -->\n\n"
+    # Include migration from a previously stamped input.
+    first.write_text(marker + opening + body, encoding="utf-8")
+    for _ in range(2):
+        assert stamp_render_input_fingerprint(tmp_path) == digest
+        assert first.read_text(encoding="utf-8") == opening + marker + body
+        assert render_input_digest(tmp_path) == digest
+    first.write_text(opening + marker + body + "New material.\n", encoding="utf-8")
+    assert render_input_digest(tmp_path) != digest

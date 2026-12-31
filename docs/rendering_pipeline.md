@@ -1,10 +1,10 @@
 # Rendering and local verification
 
-Use the [pinned Template revision](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2).
+Use the [pinned Template revision](https://github.com/docxology/template/tree/13bf006c20ca3b92ad8e53d7d1d400789d45eb7e).
 Install Pandoc with a compatible pandoc-crossref and XeLaTeX according to
-the [Template run guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
+the [Template run guide](https://github.com/docxology/template/blob/13bf006c20ca3b92ad8e53d7d1d400789d45eb7e/docs/RUN_GUIDE.md).
 Install JuliaMono or DejaVu Sans Mono so the manuscript can typeset
-Unicode code listings. The [Template integration guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/projects/README.md)
+Unicode code listings. The [Template integration guide](https://github.com/docxology/template/blob/13bf006c20ca3b92ad8e53d7d1d400789d45eb7e/projects/README.md)
 describes the working project slot. The commands assume a
 `prior_cognitive_art` checkout next to the new Template checkout.
 
@@ -15,7 +15,7 @@ its own checkout.
 ```sh
 git clone https://github.com/docxology/template.git template
 cd template
-git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
+git checkout --detach 13bf006c20ca3b92ad8e53d7d1d400789d45eb7e
 uv sync --locked --no-dev --python 3.14
 mkdir -p projects/working
 git -C ../prior_cognitive_art worktree add --detach \
@@ -38,6 +38,16 @@ or render artifacts and checks dashboard and figure metadata.
 Find the combined PDF at `output/pdf/prior_cognitive_art_combined.pdf`,
 the HTML paper at `output/web/index.html`, and the slide decks under
 `output/slides/`. The dashboard is `output/web/dashboard.html`.
+Check the formal supplement in the slides as well as the main PDF. The pinned
+renderer splits tall tables across frames and wraps long file paths. The
+glossary and the figure registry path should fit without covering adjacent text.
+
+Check that the abstract deck begins with the section title, followed by the
+abstract text. The build places
+its hidden input fingerprint after the opening heading and blank line. A
+comment before that heading can produce a blank frame. The fingerprint is
+excluded when computing the digest for repeat builds.
+
 Validation and freshness receipts are under `output/reports/`. The
 [output inventory](output_inventory.md) explains which files are
 generated and which sources own them. The coverage run includes the

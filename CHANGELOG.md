@@ -8,6 +8,11 @@ All notable changes to `prior_cognitive_art` are documented here. The format fol
 
 ### Fixed
 
+- Keep the render fingerprint after the abstract heading so the slide deck
+  opens with the abstract instead of an empty frame.
+- Pin Template to `13bf006c` for table pagination and file path wrapping in
+  the formal supplement slides.
+
 - The combined HTML overview names the verification files without linking to
   paths outside the publication package.
 - The offline manuscript check resolves and verifies all ten ordered source
